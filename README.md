@@ -39,7 +39,7 @@ The compose file binds your kubeconfig into the container, reloads on code chang
 
 ## Docker Image
 
-Every push to `master` builds `linux/amd64` and `linux/arm64` images tagged with the `VERSION` file and `latest`, published to both registries:
+When a push to `master` carries a `VERSION` that isn't published yet, the workflow builds `linux/amd64` and `linux/arm64` images tagged with that version and `latest`, pushes them to both registries, and creates a `v<VERSION>` GitHub release. Published versions are never overwritten: a push that doesn't bump `VERSION` publishes no images, so bump it to ship a change.
 
 ```Bash
 docker pull yutianqin/rexec-server-k8s-deployment-api:latest          # Docker Hub
