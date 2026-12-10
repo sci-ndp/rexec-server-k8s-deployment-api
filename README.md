@@ -1,4 +1,7 @@
 # SciDx Remote Execution Deployment API
+
+[![Docker Hub version](https://img.shields.io/docker/v/yutianqin/rexec-server-k8s-deployment-api?sort=semver&label=docker%20hub)](https://hub.docker.com/r/yutianqin/rexec-server-k8s-deployment-api)
+
 FastAPI service for provisioning user-scoped SciDx Rexec servers on a Kubernetes cluster. The API creates namespaces, deploys the Rexec server pod with user-specified requirements, and returns broker connection details for remote execution clients.
 
 ## Prerequisites
@@ -33,6 +36,15 @@ The compose file binds your kubeconfig into the container, reloads on code chang
 
 
 <br>
+
+## Docker Image
+
+Every push to `master` builds `linux/amd64` and `linux/arm64` images tagged with the `VERSION` file and `latest`, published to both registries:
+
+```Bash
+docker pull yutianqin/rexec-server-k8s-deployment-api:latest          # Docker Hub
+docker pull ghcr.io/sci-ndp/rexec-server-k8s-deployment-api:latest    # GitHub Container Registry
+```
 
 ## .env settings
 
