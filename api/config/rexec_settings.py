@@ -21,6 +21,8 @@ class RexecSettings(BaseSettings):
     broker_external_port: int | None = None
     container_name: str = "rexec-server"
     deployment_manifest_name: str = "rexec-server-deployment.yaml"
+    # Shared with the broker (REXEC_ROUTING_KEY); derives each server's broker routing id.
+    routing_key: str | None = None
 
     # Resource ceilings applied to every rexec-server pod. No per-user override --
     # a client-supplied size is never trusted directly.

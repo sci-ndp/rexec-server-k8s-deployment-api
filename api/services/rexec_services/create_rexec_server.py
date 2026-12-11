@@ -5,6 +5,7 @@ Provisioning of a user-scoped Rexec server on Kubernetes.
 from __future__ import annotations
 
 import hashlib
+import hmac
 from pathlib import Path
 from typing import Iterable
 
@@ -19,6 +20,19 @@ from .kube import (
     wait_for_namespace,
 )
 from .requirements_parser import load_builtin_requirements, parse_requirements
+
+
+def _server_routing_id(user_id: str, settings: RexecSettings) -> str:
+    """
+    Id the server uses to connect to the broker: HMAC-SHA256(REXEC_ROUTING_KEY, user_id)
+    in hex, so only this user's server knows it. Must match the broker's _server_id.
+    Without a key it is the plain user id (old behavior).
+    """
+    if not settings.routing_key:
+        return user_id
+    return hmac.new(
+        settings.routing_key.encode("utf-8"), user_id.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
 
 
 def _prepare_deployment_manifest(
@@ -60,10 +74,10 @@ def _prepare_deployment_manifest(
         # Set the container image to the specified Python version
         container["image"] = f"python:{python_version}"
 
-        # Set environment variable for user_id; for identifying user-specific server
+        # Set the id the server connects to the broker with (see _server_routing_id)
         env = container.setdefault("env", [])
         if not any(item.get("name") == "REXEC_USER_ID" for item in env):
-            env.append({"name": "REXEC_USER_ID", "value": user_id})
+            env.append({"name": "REXEC_USER_ID", "value": _server_routing_id(user_id, settings)})
 
         container["resources"] = {
             "requests": {
