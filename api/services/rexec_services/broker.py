@@ -1,12 +1,38 @@
 """
-Broker connection details for remote execution clients.
+How servers and clients reach the Rexec broker: the in-cluster address servers
+connect to, the id each server connects with, and the external endpoint for clients.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+
 from api.config.rexec_settings import RexecSettings, rexec_settings
 
 from .kube import get_kubernetes_clients, get_nodeport_endpoint
+
+
+def broker_internal_address(settings: RexecSettings) -> str:
+    """In-cluster DNS name of the broker Service that Rexec servers connect to."""
+    return (
+        f"{settings.broker_service_name}"
+        f".{settings.broker_namespace}"
+        f".svc.cluster.local"
+    )
+
+
+def server_routing_id(user_id: str, settings: RexecSettings) -> str:
+    """
+    Id the server uses to connect to the broker: HMAC-SHA256(REXEC_ROUTING_KEY, user_id)
+    in hex, so only this user's server knows it. Must match the broker's _server_id.
+    Without a key it is the plain user id (old behavior).
+    """
+    if not settings.routing_key:
+        return user_id
+    return hmac.new(
+        settings.routing_key.encode("utf-8"), user_id.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
 
 
 def get_rexec_broker_config(

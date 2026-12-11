@@ -1,10 +1,16 @@
 """
 High-level entry points for Rexec service orchestration.
+
+    server.py        create and delete a user's Rexec server
+    broker.py        broker addresses and each server's routing id
+    manifests.py     Kubernetes objects for a user's server
+    requirements.py  requirement validation, base packages, digest
+    kube/            Kubernetes clients and resource operations
+    data/            server Deployment template and base requirements
 """
 
-from .get_rexec_broker_config import get_rexec_broker_config
-from .create_rexec_server import create_rexec_server_resources
-from .delete_rexec_server import delete_rexec_server_resources
+from .broker import get_rexec_broker_config
+from .server import create_rexec_server_resources, delete_rexec_server_resources
 from .exceptions import (
     RexecConfigurationError,
     RexecDeploymentConflictError,
