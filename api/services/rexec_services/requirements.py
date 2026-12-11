@@ -1,9 +1,11 @@
 """
-Parsing and loading of Python requirements for the Rexec server image.
+Python requirements for a Rexec server: validating the user's list, the packages every
+server installs, and the digest that identifies a set of requirements.
 """
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Iterable, List
 
@@ -11,6 +13,8 @@ from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import Specifier
 
 from .exceptions import RexecConfigurationError, RexecValidationError
+
+BASE_REQUIREMENTS_FILE = Path(__file__).parent / "data" / "rexec-server-requirements.txt"
 
 
 def parse_requirements(requirements: Iterable[str]) -> tuple[str, List[str]]:
@@ -31,7 +35,7 @@ def parse_requirements(requirements: Iterable[str]) -> tuple[str, List[str]]:
             raise RexecValidationError(
                 f"Invalid requirement '{requirement_str}': {exc}"
             ) from exc
-        
+
         if parsed.url:
             raise RexecValidationError(
                 f"Direct URL references are not allowed: '{requirement_str}'"
@@ -63,16 +67,24 @@ def parse_requirements(requirements: Iterable[str]) -> tuple[str, List[str]]:
     return python_version, user_requirements
 
 
-def load_builtin_requirements() -> List[str]:
-    """Read the packaged requirements for the base Rexec server image."""
-    requirements_file = Path(__file__).parent / "SciDx_rexec_server" / "requirements.txt"
-    if not requirements_file.exists():
+def requirements_digest(python_version: str, user_requirements: List[str]) -> str:
+    """
+    SHA-1 of the Python pin and the sorted packages. It labels the server's Deployment,
+    so a request with the same requirements can be recognized and skipped.
+    """
+    components = [f"python=={python_version}", *sorted(user_requirements)]
+    return hashlib.sha1(" ".join(components).encode("utf-8")).hexdigest()
+
+
+def load_base_requirements() -> List[str]:
+    """Read the packages every Rexec server installs before the user's own."""
+    if not BASE_REQUIREMENTS_FILE.exists():
         raise RexecConfigurationError(
-            f"Builtin requirements file missing: {requirements_file}"
+            f"Base requirements file missing: {BASE_REQUIREMENTS_FILE}"
         )
 
     requirements: List[str] = []
-    with requirements_file.open("r", encoding="utf-8") as handle:
+    with BASE_REQUIREMENTS_FILE.open("r", encoding="utf-8") as handle:
         for line in handle:
             requirement = line.strip()
             if requirement and not requirement.startswith("#"):

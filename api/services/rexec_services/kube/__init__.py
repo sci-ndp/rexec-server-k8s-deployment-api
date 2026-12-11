@@ -13,7 +13,6 @@ from .resources import (
     delete_namespace,
     deployment_with_digest_exists,
     get_nodeport_endpoint,
-    load_yaml_documents,
     namespace_exists,
     wait_for_namespace,
 )
@@ -27,7 +26,6 @@ __all__ = [
     "delete_namespace",
     "deployment_with_digest_exists",
     "get_nodeport_endpoint",
-    "load_yaml_documents",
     "namespace_exists",
     "wait_for_namespace",
 ]

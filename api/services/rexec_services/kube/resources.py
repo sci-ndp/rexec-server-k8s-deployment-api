@@ -5,28 +5,13 @@ Low-level Kubernetes resource operations shared by the Rexec services.
 from __future__ import annotations
 
 import time
-from pathlib import Path
-from typing import List, Tuple
+from typing import Tuple
 
-import yaml
 from kubernetes import client
 from kubernetes.client import exceptions as k8s_exceptions
 
-from ..exceptions import (
-    RexecConfigurationError,
-    RexecDeploymentConflictError,
-    RexecDeploymentError,
-)
+from ..exceptions import RexecDeploymentConflictError, RexecDeploymentError
 from .client import KubernetesClients
-
-
-def load_yaml_documents(file_path: Path) -> List[dict]:
-    """Load one or more YAML documents from a path."""
-    if not file_path.exists():
-        raise RexecConfigurationError(f"Manifest file not found: {file_path}")
-
-    with file_path.open("r", encoding="utf-8") as handle:
-        return [doc for doc in yaml.safe_load_all(handle) if doc]
 
 
 def namespace_exists(clients: KubernetesClients, namespace: str) -> bool:
